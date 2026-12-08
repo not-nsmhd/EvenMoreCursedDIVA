@@ -1,6 +1,6 @@
 #include "OggVorbisDecoder.h"
 #include <vorbis/vorbisfile.h>
-#include <SDL2/SDL_stdinc.h>
+#include <SDL3/SDL_stdinc.h>
 #include <array>
 
 namespace Starshine::Audio

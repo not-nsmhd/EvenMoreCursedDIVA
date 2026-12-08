@@ -8,17 +8,13 @@ namespace Starshine::IO
 		// Length-prefixed strings >>>>>>>>>>>>>>> Null-terminated strings, fight me
 		WriteU32(static_cast<u32>(value.size()));
 		if (value.size() > 0)
-		{
 			WriteBuffer(value.data(), value.size());
-		}
 	}
 
 	void StreamWriter::WriteStringPointer(std::string_view value, i32 alignment)
 	{
 		if (value.empty())
-		{
 			WritePointer(0);
-		}
 		else
 		{
 			stringArray.push_back({ GetPosition(), value, alignment });
@@ -129,7 +125,16 @@ namespace Starshine::IO
 			writeF64func = &StreamWriter::WriteF64_LE;
 			return;
 		case Endianess::Big:
-			// TODO: Implement
+			writeU16func = &StreamWriter::WriteU16_BE;
+			writeU32func = &StreamWriter::WriteU32_BE;
+			writeU64func = &StreamWriter::WriteU64_BE;
+
+			writeI16func = &StreamWriter::WriteI16_BE;
+			writeI32func = &StreamWriter::WriteI32_BE;
+			writeI64func = &StreamWriter::WriteI64_BE;
+
+			writeF32func = &StreamWriter::WriteF32_BE;
+			writeF64func = &StreamWriter::WriteF64_BE;
 			return;
 		}
 	}

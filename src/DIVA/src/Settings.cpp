@@ -144,10 +144,10 @@ namespace DIVA
 		Audio.MusicVolume = 70;
 		Audio.SoundVolume = 70;
 
-		Input.MainGame_Triangle = KeyBind(SDLK_i, SDLK_w);
-		Input.MainGame_Circle = KeyBind(SDLK_l, SDLK_d);
-		Input.MainGame_Cross = KeyBind(SDLK_k, SDLK_s);
-		Input.MainGame_Square = KeyBind(SDLK_j, SDLK_a);
-		Input.MainGame_Star = KeyBind(SDLK_f, SDLK_h);
+		Input.MainGame_Triangle = KeyBind(SDLK_I, SDLK_W);
+		Input.MainGame_Circle = KeyBind(SDLK_L, SDLK_D);
+		Input.MainGame_Cross = KeyBind(SDLK_K, SDLK_S);
+		Input.MainGame_Square = KeyBind(SDLK_J, SDLK_A);
+		Input.MainGame_Star = KeyBind(SDLK_F, SDLK_H);
 	}
 }

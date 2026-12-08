@@ -8,7 +8,7 @@ namespace Starshine
 
 	void InitDisplayModeList()
 	{
-		i32 dispModeNum = SDL_GetNumDisplayModes(0);
+		/*i32 dispModeNum = SDL_DisplayMode(0);
 		for (i32 i = dispModeNum - 1; i >= 0; i--)
 		{
 			SDL_DisplayMode dispMode{};
@@ -21,13 +21,13 @@ namespace Starshine
 			supportedDisplayModes.push_back(dispMode);
 		}
 
-		SDL_GetDesktopDisplayMode(0, &nativeDisplayMode);
+		SDL_GetDesktopDisplayMode(0, &nativeDisplayMode);*/
 	}
 
 	Window::Window(std::string_view title, i32 width, i32 height, SDL_WindowFlags flags)
 		: windowTitle(title)
 	{
-		baseWindow = SDL_CreateWindow(title.data(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
+		baseWindow = SDL_CreateWindow(title.data(), width, height, flags);
 		InitDisplayModeList();
 	}
 
@@ -78,7 +78,7 @@ namespace Starshine
 
 	void Window::SetResizing(bool allow)
 	{
-		SDL_SetWindowResizable(baseWindow, allow ? SDL_TRUE : SDL_FALSE);
+		SDL_SetWindowResizable(baseWindow, allow);
 	}
 
 	bool Window::CanBeResized() const
@@ -95,10 +95,10 @@ namespace Starshine
 			SDL_SetWindowFullscreen(baseWindow, 0);
 			break;
 		case WindowMode::Fullscreen:
-			SDL_SetWindowFullscreen(baseWindow, SDL_WINDOW_FULLSCREEN);
+			SDL_SetWindowFullscreen(baseWindow, true);
 			break;
 		case WindowMode::FullscreenWindow:
-			SDL_SetWindowFullscreen(baseWindow, SDL_WINDOW_FULLSCREEN_DESKTOP);
+			//SDL_SetWindowFullscreen(baseWindow, SDL_WINDOW_FULLSCREEN_DESKTOP);
 			break;
 		}
 	}
@@ -107,7 +107,7 @@ namespace Starshine
 	{
 		u32 flags = SDL_GetWindowFlags(baseWindow);
 		if (flags & SDL_WINDOW_FULLSCREEN) return WindowMode::Fullscreen;
-		else if (flags & SDL_WINDOW_FULLSCREEN_DESKTOP) return WindowMode::FullscreenWindow;
+		//else if (flags & SDL_WINDOW_FULLSCREEN_DESKTOP) return WindowMode::FullscreenWindow;
 		return WindowMode::Window;
 	}
 
@@ -135,7 +135,7 @@ namespace Starshine
 	SDL_DisplayMode Window::GetCurrentDisplayMode() const
 	{
 		SDL_DisplayMode result{};
-		SDL_GetCurrentDisplayMode(0, &result);
+		//SDL_GetCurrentDisplayMode(0, &result);
 		return result;
 	}
 

@@ -1,5 +1,5 @@
 #include "WavDecoder.h"
-#include <SDL2/SDL_rwops.h>
+#include <SDL3/SDL_iostream.h>
 #include <array>
 
 namespace Starshine::Audio
@@ -46,21 +46,22 @@ __pragma (pack(pop))
 		u16 BitsPerSample{};
 	};
 
-	void ReadID3Frame(SDL_RWops* stream, ID3Frame& frame)
+	void ReadID3Frame(SDL_IOStream* stream, ID3Frame& frame)
 	{
-		SDL_RWread(stream, &frame.Name, sizeof(ID3FrameID), 1);
-		frame.Size = SDL_ReadBE32(stream);
-		frame.Flags = SDL_ReadBE16(stream);
+		SDL_ReadIO(stream, &frame.Name, sizeof(ID3FrameID));
+		SDL_ReadS32BE(stream, &frame.Size);
+		SDL_ReadS16BE(stream, &frame.Flags);
 	}
 
-	std::string ReadNullTerminatedString(SDL_RWops* stream, size_t maxLength)
+	std::string ReadNullTerminatedString(SDL_IOStream* stream, size_t maxLength)
 	{
 		size_t readLength = 0;
-		size_t readPos = SDL_RWtell(stream);
+		size_t readPos = SDL_TellIO(stream);
 
-		while (SDL_RWtell(stream) < SDL_RWsize(stream))
+		while (SDL_TellIO(stream) < SDL_GetIOSize(stream))
 		{
-			char c = SDL_ReadU8(stream);
+			char c = 0;
+			SDL_ReadS8(stream, (i8*)&c);
 
 			if (c == 0 || readLength + 1 > maxLength)
 			{
@@ -77,12 +78,12 @@ __pragma (pack(pop))
 
 		std::string result = std::string(readLength, '\0');
 
-		SDL_RWseek(stream, readPos, RW_SEEK_SET);
-		SDL_RWread(stream, result.data(), readLength, 1);
+		SDL_SeekIO(stream, readPos, SDL_IO_SEEK_SET);
+		SDL_ReadIO(stream, result.data(), readLength);
 		
 		if (readLength < maxLength)
 		{
-			SDL_RWseek(stream, 1, RW_SEEK_CUR);
+			SDL_SeekIO(stream, 1, SDL_IO_SEEK_CUR);
 		}
 
 		return result;
@@ -97,49 +98,49 @@ __pragma (pack(pop))
 	{
 		if (encodedData != nullptr && encodedDataSize > 0)
 		{
-			SDL_RWops* memStream = SDL_RWFromConstMem(encodedData, static_cast<int>(encodedDataSize));
+			SDL_IOStream* memStream = SDL_IOFromConstMem(encodedData, static_cast<int>(encodedDataSize));
 
 			// --- Initial RIFF Header
 
 			WavSegment riffHeader{};
-			memStream->read(memStream, &riffHeader, sizeof(WavSegment), 1);
+			SDL_ReadIO(memStream, &riffHeader, sizeof(WavSegment));
 
 			if (riffHeader.Name != RiffHeaderID)
 			{
-				SDL_RWclose(memStream);
+				SDL_CloseIO(memStream);
 				return false;
 			}
 
 			WavFileID riffDataType{};
-			memStream->read(memStream, &riffDataType, sizeof(WavFileID), 1);
+			SDL_ReadIO(memStream, &riffDataType, sizeof(WavFileID));
 
 			if (riffDataType != WaveTypeID)
 			{
-				SDL_RWclose(memStream);
+				SDL_CloseIO(memStream);
 				return false;
 			}
 
 			// --- Format Segment
 			WavSegment formatSegment{};
-			memStream->read(memStream, &formatSegment, sizeof(WavSegment), 1);
+			SDL_ReadIO(memStream, &formatSegment, sizeof(WavSegment));
 
 			if (formatSegment.Name != FormatSegmentID)
 			{
-				SDL_RWclose(memStream);
+				SDL_CloseIO(memStream);
 				return false;
 			}
 
 			WavFormat audioFormat{};
-			memStream->read(memStream, &audioFormat, sizeof(WavFormat), 1);
+			SDL_ReadIO(memStream, &audioFormat, sizeof(WavFormat));
 
 			// --- Data Segment
 
 			WavSegment dataSegment{};
-			memStream->read(memStream, &dataSegment, sizeof(WavSegment), 1);
+			SDL_ReadIO(memStream, &dataSegment, sizeof(WavSegment));
 
 			if (dataSegment.Name != DataSegmentID)
 			{
-				SDL_RWclose(memStream);
+				SDL_CloseIO(memStream);
 				return false;
 			}
 
@@ -148,37 +149,40 @@ __pragma (pack(pop))
 			output.SampleCount = static_cast<size_t>(dataSegment.Size) / sizeof(i16);
 			output.SampleData = std::make_unique<i16[]>(output.SampleCount);
 
-			memStream->read(memStream, output.SampleData.get(), output.SampleCount * sizeof(i16), 1);
+			SDL_ReadIO(memStream, output.SampleData.get(), output.SampleCount * sizeof(i16));
 
 			// --- ID3 Metadata (used for looping, optional)
 
 			size_t remainingFileSize = encodedDataSize - (44ULL + dataSegment.Size);
-			size_t metadataStartPos = SDL_RWtell(memStream) + sizeof(WavSegment);
+			size_t metadataStartPos = SDL_TellIO(memStream) + sizeof(WavSegment);
 
 			if (remainingFileSize > 0)
 			{
 				WavSegment metadataSegment{};
-				memStream->read(memStream, &metadataSegment, sizeof(WavSegment), 1);
-				SDL_RWclose(memStream);
+				SDL_ReadIO(memStream, &metadataSegment, sizeof(WavSegment));
+				SDL_CloseIO(memStream);
 
 				// NOTE: https://id3.org/id3v2.3.0
 				if (metadataSegment.Name == ID3MetadataSegmentID)
 				{
-					SDL_RWops* id3Stream = SDL_RWFromConstMem(&((u8*)encodedData)[metadataStartPos], metadataSegment.Size);
+					SDL_IOStream* id3Stream = SDL_IOFromConstMem(&((u8*)encodedData)[metadataStartPos], metadataSegment.Size);
 
-					if (SDL_ReadBE32(id3Stream) != 0x49443303) // 'I', 'D', '3', 0x03
+					u32 id3Signature = 0;
+					SDL_ReadU32BE(id3Stream, &id3Signature);
+					if (id3Signature != 0x49443303) // 'I', 'D', '3', 0x03
 					{
 						// Oh well, no custom looping position for us
-						SDL_RWclose(id3Stream);
+						SDL_CloseIO(id3Stream);
 						return true;
 					}
 
-					SDL_RWseek(id3Stream, 5, RW_SEEK_CUR); // Second version byte + flags (unused)
-					u8 metadataSize = SDL_ReadU8(id3Stream);
+					SDL_SeekIO(id3Stream, 5, SDL_IO_SEEK_CUR); // Second version byte + flags (unused)
+					u8 metadataSize = 0;
+					SDL_ReadU8(id3Stream, &metadataSize);
 
-					if (metadataSegment.Size - SDL_RWtell(id3Stream) < metadataSize)
+					if (metadataSegment.Size - SDL_TellIO(id3Stream) < metadataSize)
 					{
-						SDL_RWclose(id3Stream);
+						SDL_CloseIO(id3Stream);
 						return true;
 					}
 
@@ -186,12 +190,13 @@ __pragma (pack(pop))
 					ID3Frame id3Frame{};
 					ReadID3Frame(id3Stream, id3Frame);
 
-					SDL_ReadU8(id3Stream); // Encoding
+					u8 encoding = 0;
+					SDL_ReadU8(id3Stream, &encoding);
 
 					std::string frameName = ReadNullTerminatedString(id3Stream, id3Frame.Size);
 					if (frameName != "LoopStart")
 					{
-						SDL_RWclose(id3Stream);
+						SDL_CloseIO(id3Stream);
 						return true;
 					}
 
@@ -201,13 +206,13 @@ __pragma (pack(pop))
 					// --- Loop End
 					ReadID3Frame(id3Stream, id3Frame);
 
-					SDL_ReadU8(id3Stream); // Encoding
+					SDL_ReadU8(id3Stream, &encoding); // Encoding
 
 					frameName = ReadNullTerminatedString(id3Stream, id3Frame.Size);
 					if (frameName != "LoopEnd")
 					{
 						output.LoopStart = 0;
-						SDL_RWclose(id3Stream);
+						SDL_CloseIO(id3Stream);
 						return true;
 					}
 

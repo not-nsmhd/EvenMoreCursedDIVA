@@ -3,7 +3,7 @@
 #include "Common/MathExt.h"
 #include "Common/Color.h"
 #include "IO/FileSystem/FileSystem.h"
-#include <SDL2/SDL_stdinc.h>
+#include <SDL3/SDL_stdinc.h>
 #include <tinyxml2.h>
 #include "XmlStreamPrinter.h"
 #include "IO/Path/File.h"
@@ -133,6 +133,21 @@ namespace Starshine::Xml
 			i32 temp{};
 
 			sscanf_s(attribText, "%d", &temp);
+			value = temp;
+			return true;
+		}
+
+		return false;
+	}
+
+	inline bool TryGetValue(u32& value, const Attribute* attrib)
+	{
+		if (attrib != nullptr && GetValueLength(attrib) > 1)
+		{
+			const char* attribText = attrib->Value();
+			u32 temp{};
+
+			sscanf_s(attribText, "%u", &temp);
 			value = temp;
 			return true;
 		}

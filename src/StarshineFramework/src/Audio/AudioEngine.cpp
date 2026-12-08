@@ -1,6 +1,7 @@
 #include <array>
 #include <vector>
 #include "AudioEngine.h"
+#include <SDL3/SDL_audio.h>
 #include "Decoding/DecoderFactory.h"
 #include "SampleProvider/StreamingSampleProvider.h"
 #include "IO/Path/File.h"
@@ -12,7 +13,7 @@ namespace Starshine::Audio
 	constexpr const char* LogName = "Starshine::Audio::AudioEngine";
 
 	std::unique_ptr<AudioEngine> Instance{};
-	void AudioEngine_SDLCallback(void* userdata, Uint8* stream, int size);
+	void AudioEngine_SDLCallback(void* userdata, SDL_AudioStream* stream, int additional_amount, int total_amount);
 
 	struct SourceData
 	{
@@ -45,7 +46,7 @@ namespace Starshine::Audio
 	struct AudioEngine::Impl
 	{
 		SDL_AudioSpec sdlSpec = {};
-		SDL_AudioDeviceID sdlDevID = 0;
+		SDL_AudioStream* sdlAudioStream{};
 
 		std::array<VoiceContext, MaxSimultaneousVoices> voiceContexts;
 		std::vector<SourceData> registeredSources;
@@ -58,39 +59,36 @@ namespace Starshine::Audio
 			SDL_AudioSpec desiredSpec = {};
 			desiredSpec.channels = DefaultChannelCount;
 			desiredSpec.freq = DefaultSampleRate;
-			desiredSpec.format = AUDIO_F32SYS;
-			desiredSpec.samples = DefaultSampleBufferSize / DefaultChannelCount;
-			desiredSpec.callback = AudioEngine_SDLCallback;
-			desiredSpec.userdata = NULL;
+			desiredSpec.format = SDL_AUDIO_F32LE;
+			//desiredSpec.samples = DefaultSampleBufferSize / DefaultChannelCount;
+			//desiredSpec.callback = AudioEngine_SDLCallback;
+			//desiredSpec.userdata = NULL;
 
-			int result = 0;
-			if ((result = SDL_OpenAudioDevice(NULL, 0, &desiredSpec, &sdlSpec, 0)) == 0)
+			if (sdlAudioStream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &desiredSpec, AudioEngine_SDLCallback, NULL),
+				sdlAudioStream == nullptr)
 			{
 				LogError(LogName, "Failed to open SDL Audio device. Error: %s", SDL_GetError());
 				return false;
 			}
 
-			sdlDevID = result;
-
 			LogInfo(LogName, 
-				"SDL Audio Device (ID %u, Driver: %s) spec:\n"
+				"SDL Audio Device (Driver: %s) spec:\n"
 				"\tsdlSpec.channels: %u\n" 
 				"\tsdlSpec.freq: %d\n"
-				"\tsdlSpec.samples: %u\n" 
 				"\tsdlSpec.format: 0x%x\n", 
-				sdlDevID, SDL_GetCurrentAudioDriver(), sdlSpec.channels, sdlSpec.freq, sdlSpec.samples, sdlSpec.format);
+				SDL_GetCurrentAudioDriver(), sdlSpec.channels, sdlSpec.freq, sdlSpec.format);
 
 			constexpr size_t initialSourceCapacity = 64;
 			registeredSources.reserve(initialSourceCapacity);
 
-			SDL_PauseAudioDevice(sdlDevID, 0);
+			SDL_ResumeAudioStreamDevice(sdlAudioStream);
 
 			return true;
 		}
 
 		void Destroy()
 		{
-			SDL_PauseAudioDevice(sdlDevID, 1);
+			SDL_PauseAudioStreamDevice(sdlAudioStream);
 
 			for (auto it = registeredSources.begin(); it != registeredSources.end(); it++)
 			{
@@ -116,10 +114,10 @@ namespace Starshine::Audio
 				it->Source = SourceHandle::Invalid;
 			}
 
-			SDL_CloseAudioDevice(sdlDevID);
+			SDL_ClearAudioStream(sdlAudioStream);
 		}
 
-		void QueueAudio(f32* stream, size_t length)
+		void QueueAudio(SDL_AudioStream* stream, size_t length)
 		{
 			SDL_memset(&mixingBuffer[0], 0, length * sizeof(f32));
 
@@ -229,11 +227,10 @@ namespace Starshine::Audio
 				}
 			}
 
-			SDL_LockAudioDevice(sdlDevID);
-
-			SDL_memcpy(stream, &mixingBuffer[0], length * sizeof(f32));
-
-			SDL_UnlockAudioDevice(sdlDevID);
+			SDL_LockAudioStream(sdlAudioStream);
+			//SDL_memcpy(stream, &mixingBuffer[0], length * sizeof(f32));
+			SDL_PutAudioStreamData(sdlAudioStream, &mixingBuffer, length * sizeof(f32));
+			SDL_UnlockAudioStream(sdlAudioStream);
 		}
 
 		VoiceContext* GetVoiceContext(VoiceHandle handle)
@@ -418,9 +415,9 @@ namespace Starshine::Audio
 		}
 	};
 
-	void AudioEngine_SDLCallback(void* userdata, Uint8* stream, int size)
+	void AudioEngine_SDLCallback(void* userdata, SDL_AudioStream* stream, int additional_amount, int total_amount)
 	{
-		AudioEngine::GetInstance()->QueueAudioCallback(reinterpret_cast<f32*>(stream), static_cast<size_t>(size / sizeof(f32)));
+		AudioEngine::GetInstance()->QueueAudioCallback(stream, static_cast<size_t>(total_amount / sizeof(f32)));
 	}
 
 	AudioEngine::AudioEngine() : impl(std::make_unique<Impl>())
@@ -464,7 +461,7 @@ namespace Starshine::Audio
 		impl->Destroy();
 	}
 
-	void AudioEngine::QueueAudioCallback(f32* stream, size_t length)
+	void AudioEngine::QueueAudioCallback(SDL_AudioStream* stream, size_t length)
 	{
 		impl->QueueAudio(stream, length);
 	}

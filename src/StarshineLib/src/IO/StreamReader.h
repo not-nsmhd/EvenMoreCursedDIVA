@@ -60,7 +60,7 @@ namespace Starshine::IO
 		inline f32 ReadF32() { return (this->*readF32func)(); }
 		inline f64 ReadF64() { return (this->*readF64func)(); }
 
-		inline size_t ReadPointer() { return (this->*readPtrFunc)(); }
+		inline offset_t ReadPointer() { return (this->*readPtrFunc)(); }
 		inline size_t ReadSize() { return (this->*readSizeFunc)(); }
 
 	public:
@@ -78,10 +78,24 @@ namespace Starshine::IO
 		inline f32 ReadF32_LE() { return ReadType_NativeOrder<f32>(); }
 		inline f64 ReadF64_LE() { return ReadType_NativeOrder<f64>(); }
 
-		inline size_t ReadPointer_32() { return static_cast<size_t>(ReadU32()); }
+	public:
+		inline u16 ReadU16_BE() { u16 v = ReadType_NativeOrder<u16>(); return SDL_Swap16BE(v); }
+		inline u32 ReadU32_BE() { u32 v = ReadType_NativeOrder<u32>(); return SDL_Swap32BE(v); }
+		inline u64 ReadU64_BE() { u64 v = ReadType_NativeOrder<u64>(); return SDL_Swap64BE(v); }
+
+		inline i16 ReadI16_BE() { u16 v = ReadType_NativeOrder<u16>(); return static_cast<i16>(SDL_Swap16BE(v)); }
+		inline i32 ReadI32_BE() { u32 v = ReadType_NativeOrder<u32>(); return static_cast<i32>(SDL_Swap32BE(v)); }
+		inline i64 ReadI64_BE() { u64 v = ReadType_NativeOrder<u64>(); return static_cast<i64>(SDL_Swap64BE(v)); }
+
+		// HACK: how do you feel about misinterpreting data stored in the pointers?
+		inline f32 ReadF32_BE() { u32 v = ReadU32_BE(); u32* vp = &v; return *reinterpret_cast<f32*>(vp); }
+		inline f64 ReadF64_BE() { u64 v = ReadU64_BE(); u64* vp = &v; return *reinterpret_cast<f64*>(vp); }
+
+	public:
+		inline offset_t ReadPointer_32() { return static_cast<size_t>(ReadI32()); }
 		inline size_t ReadSize_32() { return static_cast<size_t>(ReadU32()); };
 
-		inline size_t ReadPointer_64() { return static_cast<size_t>(ReadU64()); }
+		inline offset_t ReadPointer_64() { return static_cast<size_t>(ReadI64()); }
 		inline size_t ReadSize_64() { return static_cast<size_t>(ReadU64()); };
 
 	protected:
@@ -89,18 +103,18 @@ namespace Starshine::IO
 		void OnEndianessChange() override;
 
 	private:
-		u16 (StreamReader::*readU16func)() { nullptr };
-		u32 (StreamReader::*readU32func)() { nullptr };
-		u64 (StreamReader::*readU64func)() { nullptr };
+		u16(StreamReader::* readU16func)() { nullptr };
+		u32(StreamReader::* readU32func)() { nullptr };
+		u64(StreamReader::* readU64func)() { nullptr };
 
-		i16 (StreamReader::*readI16func)() { nullptr };
-		i32 (StreamReader::*readI32func)() { nullptr };
-		i64 (StreamReader::*readI64func)() { nullptr };
+		i16(StreamReader::* readI16func)() { nullptr };
+		i32(StreamReader::* readI32func)() { nullptr };
+		i64(StreamReader::* readI64func)() { nullptr };
 
-		f32 (StreamReader::*readF32func)() { nullptr };
-		f64 (StreamReader::*readF64func)() { nullptr };
+		f32(StreamReader::* readF32func)() { nullptr };
+		f64(StreamReader::* readF64func)() { nullptr };
 
-		size_t (StreamReader::*readPtrFunc)() { nullptr };
-		size_t (StreamReader::*readSizeFunc)() { nullptr };
+		offset_t(StreamReader::* readPtrFunc)() { nullptr };
+		size_t(StreamReader::* readSizeFunc)() { nullptr };
 	};
 }

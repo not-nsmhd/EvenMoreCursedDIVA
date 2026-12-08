@@ -1,4 +1,4 @@
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include "Common/Logging/Logging.h"
 #include "BuildInfo.h"
 #include "GameInstance.h"
@@ -9,7 +9,7 @@
 #include "IO/FileSystem/FileSystem.h"
 
 #include "ImGui/Core/imgui.h"
-#include "ImGui/Core/backends/imgui_impl_sdl2.h"
+#include "ImGui/Core/backends/imgui_impl_sdl3.h"
 #include "ImGui/Core/backends/imgui_impl_dx11.h"
 #include "Rendering/D3D11/D3D11Device.h"
 #include "ImGui/Core/imgui_styles.h"
@@ -74,8 +74,8 @@ namespace Starshine
 				LogMessage("WARNING: Git repository has unstaged changes");
 #endif
 
-			SDL_Init(SDL_INIT_EVERYTHING);
-			Parent->GameWindow = std::make_unique<Window>("", 1280, 720, SDL_WINDOW_SHOWN);
+			SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD);
+			Parent->GameWindow = std::make_unique<Window>("", 1280, 720, 0);
 
 			if (!Parent->GameWindow->Exists())
 			{
@@ -110,7 +110,7 @@ namespace Starshine
 				io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 				io.ConfigWindowsMoveFromTitleBarOnly = true;
 
-				ImGui_ImplSDL2_InitForD3D(Parent->GameWindow->GetBaseWindow());
+				ImGui_ImplSDL3_InitForD3D(Parent->GameWindow->GetBaseWindow());
 
 				// HACK: no Starshine::Rendering wrapper yet...
 				if (Rendering::GetDeviceType() == Rendering::DeviceType::D3D11)
@@ -145,7 +145,7 @@ namespace Starshine
 			if (ImGuiLoaded)
 			{
 				ImGui_ImplDX11_Shutdown();
-				ImGui_ImplSDL2_Shutdown();
+				ImGui_ImplSDL3_Shutdown();
 				ImGui::DestroyContext();
 			}
 
@@ -165,18 +165,14 @@ namespace Starshine
 		void UpdateTimingData()
 		{
 			if (Timing.Ticks_Frequency == 0)
-			{
 				Timing.Ticks_Frequency = SDL_GetPerformanceFrequency();
-			}
 
 			Timing.Ticks_LastFrame = Timing.Ticks_Current;
 			Timing.Ticks_Current = SDL_GetPerformanceCounter() * 1000000 / Timing.Ticks_Frequency;
 			Timing.Ticks_Delta = Timing.Ticks_Current - Timing.Ticks_LastFrame;
 
 			if (Timing.Ticks_Error > TargetFrameTime.Microseconds)
-			{
 				Timing.Ticks_Error = 0;
-			}
 
 			while (Timing.Ticks_Delta < TargetFrameTime.Microseconds - Timing.Ticks_Error)
 			{
@@ -193,7 +189,87 @@ namespace Starshine
 			Timing.GameTime.TimeSinceLaunch.Microseconds += Timing.Ticks_Delta;
 			Timing.GameTime.TargetFrameTime = TargetFrameTime;
 		}
+		
+		SDL_AppResult HandleSDLEvent(SDL_Event* event)
+		{
+			if (!Running)
+				return SDL_APP_SUCCESS;
 
+			switch (event->type)
+			{
+				case SDL_EVENT_QUIT:
+					Running = false;
+					return SDL_APP_SUCCESS;
+				case SDL_EVENT_WINDOW_RESIZED:
+					GFXDevice->OnWindowResize(event->window.data1, event->window.data2);
+					return SDL_APP_CONTINUE;
+				case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+					Running = false;
+					return SDL_APP_SUCCESS;
+				case SDL_EVENT_KEY_DOWN:
+				case SDL_EVENT_KEY_UP:
+					Keyboard::Poll(event->key);
+					return SDL_APP_CONTINUE;
+				case SDL_EVENT_GAMEPAD_ADDED:
+					Gamepad::Connect(event->gdevice.which);
+					return SDL_APP_CONTINUE;
+				case SDL_EVENT_GAMEPAD_REMOVED:
+					Gamepad::Disconnect();
+					return SDL_APP_CONTINUE;
+				case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+				case SDL_EVENT_GAMEPAD_BUTTON_UP:
+				case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+				case SDL_EVENT_GAMEPAD_SENSOR_UPDATE:
+					Gamepad::Poll();
+					return SDL_APP_CONTINUE;
+			}
+
+			return SDL_APP_CONTINUE;
+		}
+
+		SDL_AppResult Iterate()
+		{
+			if (!Running)
+				return SDL_APP_SUCCESS;
+
+			UpdateTimingData();
+
+			if (ImGuiLoaded)
+			{
+				ImGui_ImplSDL3_NewFrame();
+				ImGui_ImplDX11_NewFrame();
+				ImGui::NewFrame();
+			}
+
+			if (CurrentState != nullptr && !Timing.FirstFrame)
+				CurrentState->Update(Timing.GameTime);
+
+			if (CurrentState != nullptr && !Timing.FirstFrame)
+				CurrentState->Draw(Timing.GameTime);
+			else
+				GFXDevice->Clear(ClearFlags_Color, DefaultColors::Black, 1.0f, 0);
+
+			if (ImGuiLoaded)
+			{
+				ImGui::Render();
+				ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+			}
+
+			GFXDevice->SwapBuffers();
+			Timing.FirstFrame = false;
+
+			if (ImGuiLoaded)
+			{
+				ImGui::Render();
+				ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+			}
+
+			Keyboard::NextFrame();
+			Gamepad::NextFrame();
+
+			return SDL_APP_CONTINUE;
+		}
+#if 0
 		void Loop()
 		{
 			// HACK: This is to make sure that the viewport is set to the correct size if the game resizes the window before entering the loop
@@ -278,6 +354,7 @@ namespace Starshine
 				Timing.FirstFrame = false;
 			}
 		}
+#endif
 
 		bool SetState(GameState* state)
 		{
@@ -329,9 +406,14 @@ namespace Starshine
 		return impl->Initialize(initImGui);
 	}
 
-	void GameInstance::EnterLoop()
+	SDL_AppResult GameInstance::HandleSDLEvent(SDL_Event* event)
 	{
-		impl->Loop();
+		return impl->HandleSDLEvent(event);
+	}
+
+	SDL_AppResult GameInstance::Iterate()
+	{
+		return impl->Iterate();
 	}
 
 	void GameInstance::Destroy()

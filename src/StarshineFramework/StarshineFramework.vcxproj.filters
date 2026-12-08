@@ -166,9 +166,6 @@
     <ClInclude Include="src\ImGui\Core\backends\imgui_impl_dx11.h">
       <Filter>Source Files\ImGui\Core\backends</Filter>
     </ClInclude>
-    <ClInclude Include="src\ImGui\Core\backends\imgui_impl_sdl2.h">
-      <Filter>Source Files\ImGui\Core\backends</Filter>
-    </ClInclude>
     <ClInclude Include="src\ImGui\Extensions\StarshineExtensions.h">
       <Filter>Source Files\ImGui\Extensions</Filter>
     </ClInclude>
@@ -177,6 +174,9 @@
     </ClInclude>
     <ClInclude Include="src\Video\VideoPlayer.h">
       <Filter>Source Files\Video</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ImGui\Core\backends\imgui_impl_sdl3.h">
+      <Filter>Source Files\ImGui\Core\backends</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -269,9 +269,6 @@
     <ClCompile Include="src\ImGui\Core\imgui.cpp">
       <Filter>Source Files\ImGui\Core</Filter>
     </ClCompile>
-    <ClCompile Include="src\ImGui\Core\backends\imgui_impl_sdl2.cpp">
-      <Filter>Source Files\ImGui\Core\backends</Filter>
-    </ClCompile>
     <ClCompile Include="src\ImGui\Core\backends\imgui_impl_dx11.cpp">
       <Filter>Source Files\ImGui\Core\backends</Filter>
     </ClCompile>
@@ -280,6 +277,9 @@
     </ClCompile>
     <ClCompile Include="src\Video\VideoPlayer.cpp">
       <Filter>Source Files\Video</Filter>
+    </ClCompile>
+    <ClCompile Include="src\ImGui\Core\backends\imgui_impl_sdl3.cpp">
+      <Filter>Source Files\ImGui\Core\backends</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

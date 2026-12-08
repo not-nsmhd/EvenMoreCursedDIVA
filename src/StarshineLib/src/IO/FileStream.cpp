@@ -1,20 +1,31 @@
 #include "FileStream.h"
+#include "Common/Logging/Logging.h"
 
 namespace Starshine::IO
 {
+	namespace
+	{
+		static constexpr const char* LogName = "Starshine::IO";
+
+		void LogStreamOpenError(std::string_view filePath)
+		{
+			LogError(LogName, "(SDL3) Failed to open/create file stream\"%s\". Error: %s", filePath.data(), SDL_GetError());
+		}
+	}
+
 	FileStream::FileStream(FileStream&& other) : FileStream()
 	{
 		readable = other.readable;
 		writable = other.writable;
 		position = other.position;
 		size = other.size;
-		rwops = other.rwops;
+		sdlStream = other.sdlStream;
 
 		other.readable = false;
 		other.writable = false;
 		other.position = {};
 		other.size = {};
-		other.rwops = NULL;
+		other.sdlStream = nullptr;
 	}
 
 	FileStream::~FileStream()
@@ -24,7 +35,7 @@ namespace Starshine::IO
 
 	bool FileStream::IsOpen() const
 	{
-		return rwops != NULL;
+		return sdlStream != nullptr;
 	}
 
 	bool FileStream::IsReadable() const
@@ -49,13 +60,17 @@ namespace Starshine::IO
 
 	size_t FileStream::Seek(size_t position)
 	{
-		if (rwops != NULL)
+		if (sdlStream != nullptr)
 		{
-			Sint64 resultPos = SDL_RWseek(rwops, static_cast<Sint64>(position), RW_SEEK_SET);
+			i64 resultPos = SDL_SeekIO(sdlStream, static_cast<Sint64>(position), SDL_IO_SEEK_SET);
 			if (resultPos != -1)
 			{
 				this->position = static_cast<size_t>(resultPos);
 				return this->position;
+			}
+			else
+			{
+				LogError(LogName, "(SDL3) Failed to seek file stream \"%s\". Error: %s", filePath.data(), SDL_GetError());
 			}
 		}
 		return 0;
@@ -63,9 +78,9 @@ namespace Starshine::IO
 
 	size_t FileStream::ReadBuffer(void* dest, size_t size)
 	{
-		if (rwops != NULL)
+		if (sdlStream != nullptr)
 		{
-			size_t readDataSize = SDL_RWread(rwops, dest, 1, size);
+			size_t readDataSize = SDL_ReadIO(sdlStream, dest, size);
 			position += readDataSize;
 			return readDataSize;
 		}
@@ -74,9 +89,9 @@ namespace Starshine::IO
 
 	size_t FileStream::WriteBuffer(const void* src, size_t size)
 	{
-		if (rwops != NULL)
+		if (sdlStream != nullptr)
 		{
-			size_t writtenDataSize = SDL_RWwrite(rwops, src, 1, size);
+			size_t writtenDataSize = SDL_WriteIO(sdlStream, src, size);
 			position += writtenDataSize;
 
 			if (position > (GetSize() - writtenDataSize))
@@ -91,44 +106,59 @@ namespace Starshine::IO
 
 	void FileStream::OpenRead(std::string_view filePath)
 	{
-		rwops = SDL_RWFromFile(filePath.data(), "rb");
+		sdlStream = SDL_IOFromFile(filePath.data(), "rb");
 
-		if (rwops != NULL)
+		if (sdlStream != nullptr)
 		{
 			readable = true;
-			size = SDL_RWsize(rwops);
+			size = SDL_GetIOSize(sdlStream);
+			this->filePath = filePath;
+		}
+		else
+		{
+			LogStreamOpenError(filePath);
 		}
 	}
 
 	void FileStream::OpenReadWrite(std::string_view filePath)
 	{
-		rwops = SDL_RWFromFile(filePath.data(), "r+b");
+		sdlStream = SDL_IOFromFile(filePath.data(), "r+b");
 
-		if (rwops != NULL)
+		if (sdlStream != nullptr)
 		{
 			readable = true;
 			writable = true;
-			size = SDL_RWsize(rwops);
+			size = SDL_GetIOSize(sdlStream);
+			this->filePath = filePath;
+		}
+		else
+		{
+			LogStreamOpenError(filePath);
 		}
 	}
 
 	void FileStream::CreateWrite(std::string_view filePath)
 	{
-		rwops = SDL_RWFromFile(filePath.data(), "wb");
+		sdlStream = SDL_IOFromFile(filePath.data(), "wb");
 
-		if (rwops != NULL)
+		if (sdlStream != nullptr)
 		{
 			writable = true;
-			size = SDL_RWsize(rwops);
+			size = SDL_GetIOSize(sdlStream);
+			this->filePath = filePath;
+		}
+		else
+		{
+			LogStreamOpenError(filePath);
 		}
 	}
 
 	void FileStream::Close()
 	{
-		if (rwops != NULL)
+		if (sdlStream != nullptr)
 		{
-			SDL_RWclose(rwops);
-			rwops = NULL;
+			SDL_CloseIO(sdlStream);
+			sdlStream = nullptr;
 		}
 	}
 }

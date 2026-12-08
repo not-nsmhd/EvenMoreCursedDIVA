@@ -1,7 +1,7 @@
 #include "Compression.h"
 #include "Common/Logging/Logging.h"
 #include "Common/MathExt.h"
-#include <SDL2/SDL_stdinc.h>
+#include <SDL3/SDL_stdinc.h>
 #include "bzlib.h"
 
 using namespace Starshine;

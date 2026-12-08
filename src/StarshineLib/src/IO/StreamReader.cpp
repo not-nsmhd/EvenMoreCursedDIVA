@@ -30,14 +30,10 @@ namespace Starshine::IO
 		i32 bytesUntilAligned = ((pos + (alignment - 1)) & ~(alignment - 1)) - pos;
 
 		if (bytesUntilAligned <= 0 && force)
-		{
 			bytesUntilAligned = alignment;
-		}
 
 		if (bytesUntilAligned > 0)
-		{
 			Skip(bytesUntilAligned);
-		}
 	}
 
 	void StreamReader::OnPointerSizeChange()
@@ -63,16 +59,25 @@ namespace Starshine::IO
 			readU16func = &StreamReader::ReadU16_LE;
 			readU32func = &StreamReader::ReadU32_LE;
 			readU64func = &StreamReader::ReadU64_LE;
-						   				 
+
 			readI16func = &StreamReader::ReadI16_LE;
 			readI32func = &StreamReader::ReadI32_LE;
 			readI64func = &StreamReader::ReadI64_LE;
-						   				 
+
 			readF32func = &StreamReader::ReadF32_LE;
 			readF64func = &StreamReader::ReadF64_LE;
 			return;
 		case Endianess::Big:
-			// TODO: Implement
+			readU16func = &StreamReader::ReadU16_BE;
+			readU32func = &StreamReader::ReadU32_BE;
+			readU64func = &StreamReader::ReadU64_BE;
+
+			readI16func = &StreamReader::ReadI16_BE;
+			readI32func = &StreamReader::ReadI32_BE;
+			readI64func = &StreamReader::ReadI64_BE;
+
+			readF32func = &StreamReader::ReadF32_BE;
+			readF64func = &StreamReader::ReadF64_BE;
 			return;
 		}
 	}

@@ -1,6 +1,6 @@
 #pragma once
 #include "Common/Types.h"
-#include <SDL2/SDL_endian.h>
+#include <SDL3/SDL_endian.h>
 
 namespace Starshine::IO
 {
@@ -21,7 +21,7 @@ namespace Starshine::IO
 		Little,
 		Big,
 		
-		// HACK: F*ck it, let SDL decide it for us (Wii U port is in the works, don't worry)
+		// NOTE/HACK???: Fuck it, let SDL decide it for me (I don't really feel like working on software targeting GameCube/Wii right now)
 		Native = (SDL_BYTEORDER == SDL_LIL_ENDIAN) ? Little : Big
 	};
 }

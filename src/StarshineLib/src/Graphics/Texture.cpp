@@ -1,5 +1,5 @@
 #include "Texture.h"
-#include <SDL2/SDL_stdinc.h>
+#include <SDL3/SDL_stdinc.h>
 #include "qoi.h"
 #include "Misc/Compression.h"
 

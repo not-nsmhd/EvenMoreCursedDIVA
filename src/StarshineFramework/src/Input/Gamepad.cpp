@@ -1,5 +1,5 @@
 #include "Gamepad.h"
-#include <SDL2/SDL_gamecontroller.h>
+#include <SDL3/SDL_gamepad.h>
 #include "Common/Logging/Logging.h"
 
 namespace Starshine::Input
@@ -8,38 +8,38 @@ namespace Starshine::Input
 
 	namespace ConversionTables
 	{
-		constexpr std::array<SDL_GameControllerButton, EnumCount<GamepadButton>()> SDLGameControllerButtons
+		constexpr std::array<SDL_GamepadButton, EnumCount<GamepadButton>()> SDLGameControllerButtons
 		{
-			SDL_CONTROLLER_BUTTON_B,
-			SDL_CONTROLLER_BUTTON_A,
-			SDL_CONTROLLER_BUTTON_X,
-			SDL_CONTROLLER_BUTTON_Y,
+			SDL_GAMEPAD_BUTTON_EAST,
+			SDL_GAMEPAD_BUTTON_SOUTH,
+			SDL_GAMEPAD_BUTTON_WEST,
+			SDL_GAMEPAD_BUTTON_NORTH,
 
-			SDL_CONTROLLER_BUTTON_START,
-			SDL_CONTROLLER_BUTTON_BACK,
+			SDL_GAMEPAD_BUTTON_START,
+			SDL_GAMEPAD_BUTTON_BACK,
 
-			SDL_CONTROLLER_BUTTON_LEFTSHOULDER,
-			SDL_CONTROLLER_BUTTON_INVALID, // NOTE: Triggers are evaluated through SDL_GameControllerGetAxis function
+			SDL_GAMEPAD_BUTTON_LEFT_SHOULDER,
+			SDL_GAMEPAD_BUTTON_INVALID, // NOTE: Triggers are evaluated through SDL_GameControllerGetAxis function
 
-			SDL_CONTROLLER_BUTTON_RIGHTSHOULDER,
-			SDL_CONTROLLER_BUTTON_INVALID,
+			SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER,
+			SDL_GAMEPAD_BUTTON_INVALID,
 
-			SDL_CONTROLLER_BUTTON_DPAD_LEFT,
-			SDL_CONTROLLER_BUTTON_DPAD_RIGHT,
-			SDL_CONTROLLER_BUTTON_DPAD_UP,
-			SDL_CONTROLLER_BUTTON_DPAD_DOWN
+			SDL_GAMEPAD_BUTTON_DPAD_LEFT,
+			SDL_GAMEPAD_BUTTON_DPAD_RIGHT,
+			SDL_GAMEPAD_BUTTON_DPAD_UP,
+			SDL_GAMEPAD_BUTTON_DPAD_DOWN
 		};
 
-		constexpr std::array<SDL_GameControllerAxis, EnumCount<GamepadAxis>()> SDLGameControllerAxis
+		constexpr std::array<SDL_GamepadAxis, EnumCount<GamepadAxis>()> SDLGameControllerAxis
 		{
-			SDL_CONTROLLER_AXIS_LEFTX,
-			SDL_CONTROLLER_AXIS_LEFTY,
+			SDL_GAMEPAD_AXIS_LEFTX,
+			SDL_GAMEPAD_AXIS_LEFTY,
 
-			SDL_CONTROLLER_AXIS_RIGHTX,
-			SDL_CONTROLLER_AXIS_RIGHTY,
+			SDL_GAMEPAD_AXIS_RIGHTX,
+			SDL_GAMEPAD_AXIS_RIGHTY,
 
-			SDL_CONTROLLER_AXIS_TRIGGERLEFT,
-			SDL_CONTROLLER_AXIS_TRIGGERRIGHT
+			SDL_GAMEPAD_AXIS_LEFT_TRIGGER,
+			SDL_GAMEPAD_AXIS_RIGHT_TRIGGER
 		};
 	}
 
@@ -48,16 +48,16 @@ namespace Starshine::Input
 		static constexpr i16 TriggerPressThreshold = 8192;
 		static constexpr i16 StickPullThreshold = 8192;
 
-		SDL_GameController* SDLController{};
+		SDL_Gamepad* SDLGamepad{};
 		bool IsConnected{};
 
 		struct StateData
 		{
-			std::array<bool, SDL_CONTROLLER_BUTTON_MAX> CurrentButtonState;
-			std::array<bool, SDL_CONTROLLER_BUTTON_MAX> PreviousButtonState;
+			std::array<bool, SDL_GAMEPAD_BUTTON_COUNT> CurrentButtonState;
+			std::array<bool, SDL_GAMEPAD_BUTTON_COUNT> PreviousButtonState;
 
-			std::array<i16, SDL_CONTROLLER_AXIS_MAX> CurrentAxisValue;
-			std::array<i16, SDL_CONTROLLER_AXIS_MAX> PreviousAxisValue;
+			std::array<i16, SDL_GAMEPAD_AXIS_COUNT> CurrentAxisValue;
+			std::array<i16, SDL_GAMEPAD_AXIS_COUNT> PreviousAxisValue;
 
 			std::array<u32, EnumCount<GamepadStick>()> CurrentSticksDirection;
 			std::array<u32, EnumCount<GamepadStick>()> PreviousSticksDirection;
@@ -72,14 +72,10 @@ namespace Starshine::Input
 			if (!IsConnected) { return; }
 
 			for (size_t i = 0; i < State.CurrentAxisValue.size(); i++)
-			{
-				State.CurrentAxisValue[i] = (SDL_GameControllerGetAxis(SDLController, static_cast<SDL_GameControllerAxis>(i)));
-			}
+				State.CurrentAxisValue[i] = SDL_GetGamepadAxis(SDLGamepad, static_cast<SDL_GamepadAxis>(i));
 
 			for (size_t i = 0; i < State.CurrentButtonState.size(); i++)
-			{
-				State.CurrentButtonState[i] = (SDL_GameControllerGetButton(SDLController, static_cast<SDL_GameControllerButton>(i)) == 1);
-			}
+				State.CurrentButtonState[i] = SDL_GetGamepadButton(SDLGamepad, static_cast<SDL_GamepadButton>(i));
 
 			for (size_t i = 0; i < State.CurrentSticksDirection.size(); i++)
 			{
@@ -106,14 +102,14 @@ namespace Starshine::Input
 		{
 			if (!IsConnected)
 			{
-				SDLController = SDL_GameControllerOpen(sdlGamepadIndex);
-				if (SDLController == NULL)
+				SDLGamepad = SDL_OpenGamepad(sdlGamepadIndex);
+				if (SDLGamepad == NULL)
 				{
 					LogError(LogName, "Failed to open game controller at index %d. Error: %s", sdlGamepadIndex, SDL_GetError());
 					return;
 				}
 
-				LogInfo(LogName, "Successfully connected a game controller %d. Product ID: 0x%04X", sdlGamepadIndex, SDL_GameControllerGetProduct(SDLController));
+				LogInfo(LogName, "Successfully connected a game controller %d. Product ID: 0x%04X", sdlGamepadIndex, SDL_GetGamepadProduct(SDLGamepad));
 				IsConnected = true;
 			}
 		}
@@ -122,7 +118,7 @@ namespace Starshine::Input
 		{
 			if (IsConnected)
 			{
-				SDL_GameControllerClose(SDLController);
+				SDL_CloseGamepad(SDLGamepad);
 				LogInfo(LogName, "Game controller has been disconnected");
 				IsConnected = false;
 			}
@@ -136,7 +132,7 @@ namespace Starshine::Input
 				return GetAxis((button == GamepadButton::L2) ? GamepadAxis::L2 : GamepadAxis::R2, false) >= TriggerPressThreshold;
 			}
 
-			SDL_GameControllerButton sdlButton = ConversionTables::SDLGameControllerButtons[static_cast<size_t>(button)];
+			SDL_GamepadButton sdlButton = ConversionTables::SDLGameControllerButtons[static_cast<size_t>(button)];
 			return State.CurrentButtonState[sdlButton] == true;
 		}
 
@@ -148,7 +144,7 @@ namespace Starshine::Input
 				return GetAxis((button == GamepadButton::L2) ? GamepadAxis::L2 : GamepadAxis::R2, false) < TriggerPressThreshold;
 			}
 
-			SDL_GameControllerButton sdlButton = ConversionTables::SDLGameControllerButtons[static_cast<size_t>(button)];
+			SDL_GamepadButton sdlButton = ConversionTables::SDLGameControllerButtons[static_cast<size_t>(button)];
 			return State.CurrentButtonState[sdlButton] == false;
 		}
 
@@ -161,7 +157,7 @@ namespace Starshine::Input
 				return (GetAxis(axis, false) >= TriggerPressThreshold) && (GetAxis(axis, true) < TriggerPressThreshold);
 			}
 
-			SDL_GameControllerButton sdlButton = ConversionTables::SDLGameControllerButtons[static_cast<size_t>(button)];
+			SDL_GamepadButton sdlButton = ConversionTables::SDLGameControllerButtons[static_cast<size_t>(button)];
 			return (State.CurrentButtonState[sdlButton] == true) && (State.PreviousButtonState[sdlButton] == false);
 		}
 
@@ -174,7 +170,7 @@ namespace Starshine::Input
 				return (GetAxis(axis, false) >= TriggerPressThreshold) && (GetAxis(axis, true) < TriggerPressThreshold);
 			}
 
-			SDL_GameControllerButton sdlButton = ConversionTables::SDLGameControllerButtons[static_cast<size_t>(button)];
+			SDL_GamepadButton sdlButton = ConversionTables::SDLGameControllerButtons[static_cast<size_t>(button)];
 			return (State.CurrentButtonState[sdlButton] == false) && (State.PreviousButtonState[sdlButton] == true);
 		}
 
@@ -182,7 +178,7 @@ namespace Starshine::Input
 		{
 			if (!IsConnected) { return 0; }
 
-			SDL_GameControllerAxis sdlAxis = ConversionTables::SDLGameControllerAxis[static_cast<size_t>(axis)];
+			SDL_GamepadAxis sdlAxis = ConversionTables::SDLGameControllerAxis[static_cast<size_t>(axis)];
 			return previousFrame ? State.PreviousAxisValue[sdlAxis] : State.CurrentAxisValue[sdlAxis];
 		}
 
@@ -199,12 +195,12 @@ namespace Starshine::Input
 			switch (stick)
 			{
 			case GamepadStick::Left:
-				x = state[SDL_CONTROLLER_AXIS_LEFTX];
-				y = state[SDL_CONTROLLER_AXIS_LEFTY];
+				x = state[SDL_GAMEPAD_AXIS_LEFTX];
+				y = state[SDL_GAMEPAD_AXIS_LEFTY];
 				return;
 			case GamepadStick::Right:
-				x = state[SDL_CONTROLLER_AXIS_RIGHTX];
-				y = state[SDL_CONTROLLER_AXIS_RIGHTY];
+				x = state[SDL_GAMEPAD_AXIS_RIGHTX];
+				y = state[SDL_GAMEPAD_AXIS_RIGHTY];
 				return;
 			}
 		}

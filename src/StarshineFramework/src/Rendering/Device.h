@@ -10,7 +10,7 @@
 #include "Rendering/State.h"
 #include "Graphics/Texture.h"
 #include <memory>
-#include <SDL2/SDL_video.h>
+#include <SDL3/SDL_video.h>
 
 namespace Starshine::Rendering
 {

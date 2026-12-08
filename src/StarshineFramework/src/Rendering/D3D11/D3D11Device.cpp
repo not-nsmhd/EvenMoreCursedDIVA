@@ -2,7 +2,6 @@
 #include <d3d11.h>
 #include <dxgi1_2.h>
 #include <wrl.h>
-#include <SDL2/SDL_syswm.h>
 #include "Common/Logging/Logging.h"
 #include "D3D11Shader.h"
 #include "D3D11VertexDesc.h"
@@ -122,8 +121,7 @@ namespace Starshine::Rendering::D3D11
 			}
 #endif
 
-			SDL_SysWMinfo wmInfo{};
-			SDL_GetWindowWMInfo(window, &wmInfo);
+			HWND hwnd = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
 
 			i32 width, height{};
 			SDL_GetWindowSizeInPixels(window, &width, &height);
@@ -139,7 +137,7 @@ namespace Starshine::Rendering::D3D11
 			SwapChain.Desc.Scaling = DXGI_SCALING_STRETCH;
 			SwapChain.FullScreenDesc.Windowed = TRUE;
 
-			if ((result = D3D11.DXGIFactory->CreateSwapChainForHwnd(D3D11.Device.Get(), wmInfo.info.win.window,
+			if ((result = D3D11.DXGIFactory->CreateSwapChainForHwnd(D3D11.Device.Get(), hwnd,
 				&SwapChain.Desc, &SwapChain.FullScreenDesc, nullptr, &SwapChain.DXGISwapChain)) != S_OK)
 			{
 				LogError(LogName, "DXGIFactory->CreateSwapChainForHwnd failed. Error: 0x%08X", result);

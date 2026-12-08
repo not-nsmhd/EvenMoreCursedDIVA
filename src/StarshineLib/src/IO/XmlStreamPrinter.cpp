@@ -1,6 +1,6 @@
 #include "XmlStreamPrinter.h"
 #include <cstdarg>
-#include <SDL2/SDL_stdinc.h>
+#include <SDL3/SDL_stdinc.h>
 
 namespace Starshine::Xml
 {

@@ -1,5 +1,6 @@
 #pragma once
 #include "Common/Types.h"
+#include <SDL3/SDL_audio.h>
 #include "SampleProvider/ISampleProvider.h"
 #include <memory>
 
@@ -79,14 +80,14 @@ namespace Starshine::Audio
 		VoiceHandle AllocateVoice(SourceHandle source);
 		void FreeVoice(VoiceHandle handle);
 
-		/* NOTE: Add a voice, assign a provided source to it, play itand discard it when done 
+		/* NOTE: Add a voice, assign a provided source to it, play it and discard it when done 
 		(Sounds with set looping positions will not loop when played through this function) */
 		void PlaySound(SourceHandle source, f32 volume);
 
 	public:
 		// NOTE: This function is meant to be used only as a callback for SDL's audio subsystem.
 		// 'length' is the amount of samples in the 'stream' array.
-		void QueueAudioCallback(f32* stream, size_t length);
+		void QueueAudioCallback(SDL_AudioStream* stream, size_t length);
 
 	private:
 		struct Impl;

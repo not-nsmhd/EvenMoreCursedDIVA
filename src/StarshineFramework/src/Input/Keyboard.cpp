@@ -8,64 +8,61 @@ namespace Starshine::Input
 
 	struct Keyboard::Impl
 	{
+		const SDL_KeyboardEvent* eventToProcess = nullptr;
+
 		struct StateData
 		{
-			array<bool, SDL_NUM_SCANCODES> CurrentKeyState;
-			array<bool, SDL_NUM_SCANCODES> PreviousKeyState;
+			array<bool, SDL_SCANCODE_COUNT> CurrentKeyState;
+			array<bool, SDL_SCANCODE_COUNT> PreviousKeyState;
 		} State;
 
 		void Poll(const SDL_KeyboardEvent& event)
 		{
-			size_t keyStateIndex = static_cast<size_t>(event.keysym.scancode);
-			State.CurrentKeyState[keyStateIndex] = (event.state == SDL_PRESSED);
+			//LogMessage("kbd poll");
+			size_t keyStateIndex = static_cast<size_t>(event.scancode);
+			State.CurrentKeyState[keyStateIndex] = event.down;
 		}
 
 		void NextFrame()
 		{
+			//LogMessage("next kbd frame");
 			State.PreviousKeyState = State.CurrentKeyState;
+			//memset(State.CurrentKeyState.data(), 0, State.CurrentKeyState.size());
 		}
 
 		bool IsKeyDown(SDL_Keycode key)
 		{
 			if (key == UnboundKey)
-			{
 				return false;
-			}
 
-			SDL_Scancode scancode = SDL_GetScancodeFromKey(key);
+			SDL_Scancode scancode = SDL_GetScancodeFromKey(key, NULL);
 			return State.CurrentKeyState[scancode] == true;
 		}
 
 		bool IsKeyUp(SDL_Keycode key)
 		{
 			if (key == UnboundKey)
-			{
 				return false;
-			}
 
-			SDL_Scancode scancode = SDL_GetScancodeFromKey(key);
+			SDL_Scancode scancode = SDL_GetScancodeFromKey(key, NULL);
 			return State.CurrentKeyState[scancode] == false;
 		}
 
 		bool IsKeyTapped(SDL_Keycode key)
 		{
 			if (key == UnboundKey)
-			{
 				return false;
-			}
 
-			SDL_Scancode scancode = SDL_GetScancodeFromKey(key);
+			SDL_Scancode scancode = SDL_GetScancodeFromKey(key, NULL);
 			return (State.CurrentKeyState[scancode] == true) && (State.PreviousKeyState[scancode] == false);
 		}
 
 		bool IsKeyReleased(SDL_Keycode key)
 		{
 			if (key == UnboundKey)
-			{
 				return false;
-			}
 
-			SDL_Scancode scancode = SDL_GetScancodeFromKey(key);
+			SDL_Scancode scancode = SDL_GetScancodeFromKey(key, NULL);
 			return (State.CurrentKeyState[scancode] == false) && (State.PreviousKeyState[scancode] == true);
 		}
 	};

@@ -61,17 +61,17 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
-      <AdditionalIncludeDirectories>$(ProjectDir)src;$(SolutionDir)src/StarshineLib/src;$(SolutionDir)lib_vs/SDL2/include;$(SolutionDir)lib/glad/include;$(SolutionDir)lib/glm/include;$(SolutionDir)lib/tinyxml2/include;$(SolutionDir)lib_vs/libogg/include;$(SolutionDir)lib_vs/libvorbis/include;$(SolutionDir)lib/utf8cpp/include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(SolutionDir)src/StarshineLib/src;$(SolutionDir)lib_vs/SDL3/include;$(SolutionDir)lib/glad/include;$(SolutionDir)lib/glm/include;$(SolutionDir)lib/tinyxml2/include;$(SolutionDir)lib_vs/libogg/include;$(SolutionDir)lib_vs/libvorbis/include;$(SolutionDir)lib/utf8cpp/include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <Lib>
-      <AdditionalDependencies>SDL2.lib;d3d11.lib;dxgi.lib;winmm.lib;dxguid.lib;libogg.lib;libvorbis_static.lib;libvorbisfile_static.lib;mf.lib;mfplat.lib;mfplay.lib;mfuuid.lib;Strmiids.lib</AdditionalDependencies>
+      <AdditionalDependencies>SDL3.lib;d3d11.lib;dxgi.lib;winmm.lib;dxguid.lib;libogg.lib;libvorbis_static.lib;libvorbisfile_static.lib;mf.lib;mfplat.lib;mfplay.lib;mfuuid.lib;Strmiids.lib</AdditionalDependencies>
     </Lib>
     <Lib>
-      <AdditionalLibraryDirectories>$(SolutionDir)lib_vs/SDL2/lib/$(PlatformShortName)/;$(SolutionDir)lib_vs/libogg/lib/$(PlatformShortName)/;$(SolutionDir)lib_vs/libvorbis/lib/$(PlatformShortName)/;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)lib_vs/SDL3/lib/$(PlatformShortName)/;$(SolutionDir)lib_vs/libogg/lib/$(PlatformShortName)/;$(SolutionDir)lib_vs/libvorbis/lib/$(PlatformShortName)/;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
     <FxCompile>
       <ShaderModel>5.0</ShaderModel>
@@ -94,7 +94,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
-      <AdditionalIncludeDirectories>$(ProjectDir)src;$(SolutionDir)src/StarshineLib/src;$(SolutionDir)lib_vs/SDL2/include;$(SolutionDir)lib/glad/include;$(SolutionDir)lib/glm/include;$(SolutionDir)lib/tinyxml2/include;$(SolutionDir)lib_vs/libogg/include;$(SolutionDir)lib_vs/libvorbis/include;$(SolutionDir)lib/utf8cpp/include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(SolutionDir)src/StarshineLib/src;$(SolutionDir)lib_vs/SDL3/include;$(SolutionDir)lib/glad/include;$(SolutionDir)lib/glm/include;$(SolutionDir)lib/tinyxml2/include;$(SolutionDir)lib_vs/libogg/include;$(SolutionDir)lib_vs/libvorbis/include;$(SolutionDir)lib/utf8cpp/include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -103,10 +103,10 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <Lib>
-      <AdditionalDependencies>SDL2.lib;d3d11.lib;dxgi.lib;winmm.lib;dxguid.lib;libogg.lib;libvorbis_static.lib;libvorbisfile_static.lib;mf.lib;mfplat.lib;mfplay.lib;mfuuid.lib;Strmiids.lib</AdditionalDependencies>
+      <AdditionalDependencies>SDL3.lib;d3d11.lib;dxgi.lib;winmm.lib;dxguid.lib;libogg.lib;libvorbis_static.lib;libvorbisfile_static.lib;mf.lib;mfplat.lib;mfplay.lib;mfuuid.lib;Strmiids.lib</AdditionalDependencies>
     </Lib>
     <Lib>
-      <AdditionalLibraryDirectories>$(SolutionDir)lib_vs/SDL2/lib/$(PlatformShortName)/;$(SolutionDir)lib_vs/libogg/lib/$(PlatformShortName)/;$(SolutionDir)lib_vs/libvorbis/lib/$(PlatformShortName)/;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(SolutionDir)lib_vs/SDL3/lib/$(PlatformShortName)/;$(SolutionDir)lib_vs/libogg/lib/$(PlatformShortName)/;$(SolutionDir)lib_vs/libvorbis/lib/$(PlatformShortName)/;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Lib>
     <FxCompile>
       <ShaderModel>5.0</ShaderModel>
@@ -130,7 +130,7 @@
     <ClInclude Include="src\Audio\SampleProvider\StreamingSampleProvider.h" />
     <ClInclude Include="src\GameInstance.h" />
     <ClInclude Include="src\ImGui\Core\backends\imgui_impl_dx11.h" />
-    <ClInclude Include="src\ImGui\Core\backends\imgui_impl_sdl2.h" />
+    <ClInclude Include="src\ImGui\Core\backends\imgui_impl_sdl3.h" />
     <ClInclude Include="src\ImGui\Core\imconfig.h" />
     <ClInclude Include="src\ImGui\Core\imgui.h" />
     <ClInclude Include="src\ImGui\Core\imgui_internal.h" />
@@ -177,7 +177,7 @@
     <ClCompile Include="src\Audio\SampleProvider\StreamingSampleProvider.cpp" />
     <ClCompile Include="src\GameInstance.cpp" />
     <ClCompile Include="src\ImGui\Core\backends\imgui_impl_dx11.cpp" />
-    <ClCompile Include="src\ImGui\Core\backends\imgui_impl_sdl2.cpp" />
+    <ClCompile Include="src\ImGui\Core\backends\imgui_impl_sdl3.cpp" />
     <ClCompile Include="src\ImGui\Core\imgui.cpp" />
     <ClCompile Include="src\ImGui\Core\imgui_demo.cpp" />
     <ClCompile Include="src\ImGui\Core\imgui_draw.cpp" />

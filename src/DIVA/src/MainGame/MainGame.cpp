@@ -91,11 +91,11 @@ namespace DIVA::MainGame
 			KeyBind Pause = KeyBind{ SDLK_ESCAPE, Input::UnboundKey };
 			EnumValueMappingTable<NoteShape, KeyBind> Notes
 			{
-				EnumValueMapping<NoteShape, KeyBind> { NoteShape::Circle, KeyBind{ SDLK_d, SDLK_l } },
-				EnumValueMapping<NoteShape, KeyBind> { NoteShape::Cross, KeyBind{ SDLK_s, SDLK_k } },
-				EnumValueMapping<NoteShape, KeyBind> { NoteShape::Square, KeyBind{ SDLK_a, SDLK_j } },
-				EnumValueMapping<NoteShape, KeyBind> { NoteShape::Triangle, KeyBind{ SDLK_w, SDLK_i } },
-				EnumValueMapping<NoteShape, KeyBind> { NoteShape::Star, KeyBind{ SDLK_f, SDLK_h } }
+				EnumValueMapping<NoteShape, KeyBind> { NoteShape::Circle, KeyBind{ SDLK_D, SDLK_L } },
+				EnumValueMapping<NoteShape, KeyBind> { NoteShape::Cross, KeyBind{ SDLK_S, SDLK_K } },
+				EnumValueMapping<NoteShape, KeyBind> { NoteShape::Square, KeyBind{ SDLK_A, SDLK_J } },
+				EnumValueMapping<NoteShape, KeyBind> { NoteShape::Triangle, KeyBind{ SDLK_W, SDLK_I } },
+				EnumValueMapping<NoteShape, KeyBind> { NoteShape::Star, KeyBind{ SDLK_F, SDLK_H } }
 			};
 		} KeyboardBinds;
 

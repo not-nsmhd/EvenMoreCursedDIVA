@@ -48,15 +48,11 @@
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(ProjectDir)obj\$(Configuration)_$(PlatformShortName)\</IntDir>
     <TargetName>$(ProjectName)_Debug</TargetName>
-    <IncludePath>$(ProjectDir)src;$(SolutionDir)src/StarshineLib/src;$(SolutionDir)src/StarshineFramework/src;$(SolutionDir)lib/glm/include;$(SolutionDir)lib_vs/SDL2/include;$(SolutionDir)lib/tinyxml2/include;%(AdditionalIncludeDirectories);$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)lib_vs/SDL2/lib/$(PlatformShortName)/;%(AdditionalLibraryDirectories);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>$(SolutionDir)bin\</OutDir>
     <IntDir>$(ProjectDir)obj\$(Configuration)_$(PlatformShortName)\</IntDir>
-    <IncludePath>$(ProjectDir)src;$(SolutionDir)src/StarshineLib/src;$(SolutionDir)src/StarshineFramework/src;$(SolutionDir)lib/glm/include;$(SolutionDir)lib_vs/SDL2/include;$(SolutionDir)lib/tinyxml2/include;%(AdditionalIncludeDirectories);$(IncludePath)</IncludePath>
-    <LibraryPath>$(SolutionDir)lib_vs/SDL2/lib/$(PlatformShortName)/;%(AdditionalLibraryDirectories);$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
@@ -66,11 +62,13 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(SolutionDir)src/StarshineLib/src;$(SolutionDir)src/StarshineFramework/src;$(SolutionDir)lib/glm/include;$(SolutionDir)lib_vs/SDL3/include;$(SolutionDir)lib/tinyxml2/include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)lib_vs/SDL3/lib/$(PlatformShortName)/</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -83,13 +81,15 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <LanguageStandard_C>stdc17</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(ProjectDir)src;$(SolutionDir)src/StarshineLib/src;$(SolutionDir)src/StarshineFramework/src;$(SolutionDir)lib/glm/include;$(SolutionDir)lib_vs/SDL3/include;$(SolutionDir)lib/tinyxml2/include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)lib_vs/SDL3/lib/$(PlatformShortName)/</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

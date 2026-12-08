@@ -47,11 +47,11 @@ namespace DIVA::MainGame
 
 	namespace LifeValues
 	{
-		constexpr i32 Cool = 14;
-		constexpr i32 Good = 7;
+		constexpr i32 Cool = 8;
+		constexpr i32 Good = 4;
 		constexpr i32 Safe = 0;
-		constexpr i32 Bad = -15;
-		constexpr i32 Miss = -50;
+		constexpr i32 Bad = -12;
+		constexpr i32 Miss = -30;
 		constexpr i32 Wrong = Bad;
 	}
 }

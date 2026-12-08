@@ -6,6 +6,7 @@
 #include <IO/FileStream.h>
 #include <IO/StreamReader.h>
 #include <IO/FileSystem/FileSystem.h>
+#include <SDL3/SDL_timer.h>
 
 using namespace Starshine;
 using namespace Starshine::Graphics;

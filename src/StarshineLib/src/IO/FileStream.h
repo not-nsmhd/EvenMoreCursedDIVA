@@ -1,6 +1,6 @@
 #pragma once
 #include "IStream.h"
-#include <SDL2/SDL_rwops.h>
+#include <SDL3/SDL_iostream.h>
 
 namespace Starshine::IO
 {
@@ -35,6 +35,7 @@ namespace Starshine::IO
 		size_t position{};
 		size_t size{};
 
-		SDL_RWops* rwops{ NULL };
+		SDL_IOStream* sdlStream{ nullptr };
+		std::string_view filePath;
 	};
 }

@@ -1,5 +1,6 @@
 #pragma once
 #include "Common/Types.h"
+#include <SDL3/SDL_init.h>
 #include "Window.h"
 #include <vector>
 #include <memory>
@@ -43,7 +44,9 @@ namespace Starshine
 
 	public:
 		bool Initialize(bool initImGui);
-		void EnterLoop();
+		//void EnterLoop();
+		SDL_AppResult HandleSDLEvent(SDL_Event* event);
+		SDL_AppResult Iterate();
 		void Destroy();
 
 	public:

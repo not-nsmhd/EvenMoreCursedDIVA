@@ -1,6 +1,7 @@
 #pragma once
 #include "Common/Types.h"
-#include <SDL2/SDL.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_events.h>
 #include <memory>
 
 namespace Starshine::Input
